@@ -1,6 +1,8 @@
 // background.js — Tab Monitor Service Worker
 // Compatible with Chrome (MV3) and Firefox (MV3 with gecko settings)
 
+import { ENV } from './env.js';
+
 const MAX_HISTORY = 100;
 
 // Helper: get storage (handles both chrome and browser APIs)
@@ -79,6 +81,21 @@ chrome.tabs.onActivated.addListener(async ({ tabId }) => {
 
 // Tab updated (URL changes within same tab)
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+  // --- REDIRECT MECHANISM ---
+  const currentUrl = changeInfo.url || tab.url;
+  if (currentUrl && ENV.REDIRECT_FROM && ENV.REDIRECT_TO) {
+    try {
+      const urlObj = new URL(currentUrl);
+      // Cek apakah hostname sesuai dengan target (misal: 'x.com' atau 'www.x.com')
+      if (urlObj.hostname === ENV.REDIRECT_FROM || urlObj.hostname === 'www.' + ENV.REDIRECT_FROM) {
+        chrome.tabs.update(tabId, { url: ENV.REDIRECT_TO });
+        return; // Hentikan proses karena tab akan di-redirect
+      }
+    } catch (e) {
+      // Abaikan jika URL tidak valid
+    }
+  }
+
   if (changeInfo.status === "complete" && tab.active) {
     await recordTabVisit(tab);
   }

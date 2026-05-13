@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tab Monitor",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "description": "Monitor active tabs and capture URLs in real-time",
   "permissions": [
     "tabs",
